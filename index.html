@@ -193,13 +193,7 @@ body {
 .board-scroll {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  scroll-snap-type: x mandatory;
-  scroll-padding-left: 96px;
   min-width: 0;
-}
-.tl-day.snap-week {
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
 }
 
 .timeline {
@@ -1175,6 +1169,8 @@ function renderStatsAndFilters() {
 }
 
 function renderTimeline() {
+  const swPrev = document.querySelector('.board-scroll');
+  const savedScrollLeft = swPrev ? swPrev.scrollLeft : 0;
   const tl = document.getElementById('timeline');
   tl.style.width = 'max-content';
   tl.style.minWidth = '100%';
@@ -1305,6 +1301,9 @@ function renderTimeline() {
   });
   tl.appendChild(lvRow);
 
+  if (window.__eduScrolledOnce && swPrev) {
+    swPrev.scrollLeft = savedScrollLeft;
+  }
   if (!window.__eduScrolledOnce) {
     window.__eduScrolledOnce = true;
     var scrollWrap = document.querySelector('.board-scroll');
