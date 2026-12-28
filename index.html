@@ -1441,6 +1441,7 @@ function snapToWeek(dir) {
   var timer = null;
   sw.addEventListener('scroll', function() {
     if (document.body.classList.contains('month-fit')) return;
+    if (window.innerWidth < 900) return;
     clearTimeout(timer);
     timer = setTimeout(function() { snapToWeek(0); }, 220);
   }, { passive: true });
