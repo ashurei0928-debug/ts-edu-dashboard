@@ -682,6 +682,18 @@ body.big-mode .ev-note { font-size: 14px; }
   white-space: nowrap;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* 팀별 / 강의실별 5색 팔레트 */
+.g-1 { background: #EFF6FF; color: #1E3A8A; border-color: #BFDBFE; }
+.g-1 .room-badge, .g-1 .cal-item-room { background: #2563EB; color: #FFFFFF; }
+.g-2 { background: #ECFDF5; color: #064E3B; border-color: #A7F3D0; }
+.g-2 .room-badge, .g-2 .cal-item-room { background: #059669; color: #FFFFFF; }
+.g-3 { background: #FFFBEB; color: #78350F; border-color: #FDE68A; }
+.g-3 .room-badge, .g-3 .cal-item-room { background: #D97706; color: #FFFFFF; }
+.g-4 { background: #F5F3FF; color: #4C1D95; border-color: #DDD6FE; }
+.g-4 .room-badge, .g-4 .cal-item-room { background: #7C3AED; color: #FFFFFF; }
+.g-5 { background: #FFF1F2; color: #881337; border-color: #FECDD3; }
+.g-5 .room-badge, .g-5 .cal-item-room { background: #E11D48; color: #FFFFFF; }
 </style>
 </head>
 <body>
@@ -1015,6 +1027,11 @@ const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 function pad(n) { return (n < 10 ? '0' : '') + n; }
 function ymd(y, m, d) { return `${y}-${pad(m)}-${pad(d)}`; }
 function todayStr() { const t = new Date(); return ymd(t.getFullYear(), t.getMonth() + 1, t.getDate()); }
+function groupClass(ev) {
+  var idx = viewMode === 'room' ? roomIndexOf(ev.room) : Number(ev.team);
+  if (idx < 1 || idx > 5 || isNaN(idx)) idx = 1;
+  return 'g-' + idx;
+}
 function roomIndexOf(r) { return String(r) === '1·2' ? 1 : Number(r); }
 function getCourse(id) { return COURSES.find(c => c.id === id) || COURSES[0]; }
 
@@ -1128,11 +1145,11 @@ function renderMonthCalendar() {
       const dayEvs = events.filter(e => e.start <= d.date && e.end >= d.date).sort((a, b) => viewMode === 'room' ? (roomIndexOf(a.room) - roomIndexOf(b.room) || a.team - b.team) : (a.team - b.team));
       dayEvs.forEach(ev => {
         const c = getCourse(ev.course);
-        const roomLabel = String(ev.room) === '1·2' ? '1·2강' : `${ev.room}강`;
+        const roomLabel = `${roomIndexOf(ev.room)}강`;
         const leftBadge = viewMode === 'room' ? `${ev.team}팀` : roomLabel;
         const rightText = viewMode === 'room' ? `${roomLabel} · ${c.short}${ev.batch ? ' ' + escapeHtml(ev.batch) : ''}` : `${ev.team}팀 · ${c.short}${ev.batch ? ' ' + escapeHtml(ev.batch) : ''}`;
         const item = document.createElement('div');
-        item.className = `cal-item ${c.cls}`;
+        item.className = `cal-item ${groupClass(ev)}`;
         item.innerHTML = `<span class="cal-item-room">${leftBadge}</span><span>${rightText}</span>`;
         item.onclick = (e) => { e.stopPropagation(); openEventModal(ev.id); };
         cell.appendChild(item);
@@ -1251,12 +1268,11 @@ function renderTimeline() {
         const dimmed = activeCourse && ev.course !== activeCourse;
 
         const bar = document.createElement('div');
-        bar.className = `ev-bar ${c.cls}` + (dimmed ? ' dim' : '');
+        bar.className = `ev-bar ${groupClass(ev)}` + (dimmed ? ' dim' : '');
         bar.style.gridColumn = `${startCol + 1} / ${endCol + 2}`;
         bar.style.gridRow = `${laneIdx + 1}`;
-        const roomLabel = viewMode === 'room'
-          ? `${ev.team}팀${String(ev.room) === '1·2' ? '·합반' : ''}`
-          : (String(ev.room) === '1·2' ? '1·2강(합)' : `${ev.room}강`);
+        const rNum = roomIndexOf(ev.room);
+        const roomLabel = viewMode === 'room' ? `${ev.team}팀` : `${rNum}강`;
         bar.innerHTML = `
           <div class="ev-main">
             <span class="room-badge">${roomLabel}</span>
