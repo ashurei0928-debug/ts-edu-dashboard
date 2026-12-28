@@ -1510,18 +1510,29 @@ function getWeekSnapPoints() {
   if (!tl) return [0];
   var sw = document.querySelector('.board-scroll');
   var maxScroll = sw ? Math.max(0, sw.scrollWidth - sw.clientWidth) : 0;
-  var pts = Array.from(tl.querySelectorAll('.tl-day.snap-week')).map(function(el) {
-    return Math.min(maxScroll, Math.max(0, el.offsetLeft - 96));
+  var labelW = window.innerWidth < 900 ? 52 : 96;
+  var raw = Array.from(tl.querySelectorAll('.tl-day.snap-week')).map(function(el) {
+    return Math.min(maxScroll, Math.max(0, el.offsetLeft - labelW));
   });
+  if (maxScroll > 0 && (raw.length === 0 || raw[raw.length - 1] < maxScroll - 10)) {
+    raw.push(maxScroll);
+  }
+  var pts = [];
+  for (var i = 0; i < raw.length; i++) {
+    if (pts.length === 0 || raw[i] - pts[pts.length - 1] > 12) pts.push(raw[i]);
+    else pts[pts.length - 1] = raw[i];
+  }
   return pts.length ? pts : [0];
 }
 
 function snapToWeek(dir) {
   var sw = document.querySelector('.board-scroll');
   if (!sw || document.body.classList.contains('month-fit')) return;
+  var maxScroll = Math.max(0, sw.scrollWidth - sw.clientWidth);
   var pts = getWeekSnapPoints();
   var cur = sw.scrollLeft;
   if (dir === 0) {
+    if (maxScroll > 0 && cur >= maxScroll - 24) return;
     var best = pts[0], bestDiff = Math.abs(cur - pts[0]);
     for (var i = 1; i < pts.length; i++) {
       var diff = Math.abs(cur - pts[i]);
@@ -1530,12 +1541,14 @@ function snapToWeek(dir) {
     if (bestDiff > 4) sw.scrollTo({ left: best, behavior: 'smooth' });
   } else if (dir > 0) {
     for (var j = 0; j < pts.length; j++) {
-      if (pts[j] > cur + 30) { sw.scrollTo({ left: pts[j], behavior: 'smooth' }); return; }
+      if (pts[j] > cur + 15) { sw.scrollTo({ left: pts[j], behavior: 'smooth' }); return; }
     }
+    if (maxScroll > cur + 4) sw.scrollTo({ left: maxScroll, behavior: 'smooth' });
   } else {
     for (var k = pts.length - 1; k >= 0; k--) {
-      if (pts[k] < cur - 30) { sw.scrollTo({ left: pts[k], behavior: 'smooth' }); return; }
+      if (pts[k] < cur - 15) { sw.scrollTo({ left: pts[k], behavior: 'smooth' }); return; }
     }
+    if (cur > 4) sw.scrollTo({ left: 0, behavior: 'smooth' });
   }
 }
 
