@@ -641,7 +641,9 @@ body.big-mode .ev-note { font-size: 14px; }
       <div class="controls-right">
         <button class="btn" id="prevWeek">◀ 1주</button>
         <button class="btn" id="nextWeek">1주 ▶</button>
-        <button class="btn" id="monthFitBtn">한달 달력</button>
+        <button class="btn primary" id="modeTeamBtn">팀 기준</button>
+    <button class="btn" id="modeRoomBtn">강의실 기준</button>
+    <button class="btn" id="monthFitBtn">한달 달력</button>
         <button class="btn" id="bigModeBtn">칠판 크게보기</button>
         <button class="btn primary" id="addBtn">+ 교육 추가</button>
       </div>
@@ -818,6 +820,7 @@ const REFRESH_MS = 60000;
 function cloneJson(v) { return JSON.parse(JSON.stringify(v)); }
 
 // 구글 시트(Apps Script Web App)가 공용 저장소 — 전자칠판·직원 휴대폰 모두 같은 데이터를 본다.
+let viewMode = "team";
 let events = cloneJson(DEFAULT_EVENTS);
 let leaves = cloneJson(DEFAULT_LEAVES);
 let hasSharedData = false;
@@ -1126,7 +1129,7 @@ function renderTimeline() {
 
   // 2) 1~5팀 행
   for (let t = 1; t <= 5; t++) {
-    const tEvs = mEvs.filter(e => Number(e.team) === t);
+    const tEvs = mEvs.filter(e => viewMode === 'room' ? roomIndexOf(e.room) === t : Number(e.team) === t);
     const eduDays = days.filter(d => tEvs.some(e => e.start <= d.date && e.end >= d.date)).length;
     const packed = packLanes(tEvs, days);
 
@@ -1136,7 +1139,7 @@ function renderTimeline() {
 
     const label = document.createElement('div');
     label.className = 'team-label';
-    label.innerHTML = `<div class="team-num">${t}팀</div><div class="team-sub">${eduDays} / ${days.length}일</div>`;
+    label.innerHTML = `<div class="team-num">${t}${viewMode === 'room' ? '강' : '팀'}</div><div class="team-sub">${eduDays} / ${days.length}일</div>`;
     row.appendChild(label);
 
     const track = document.createElement('div');
@@ -1171,7 +1174,9 @@ function renderTimeline() {
         bar.className = `ev-bar ${c.cls}` + (dimmed ? ' dim' : '');
         bar.style.gridColumn = `${startCol + 1} / ${endCol + 2}`;
         bar.style.gridRow = `${laneIdx + 1}`;
-        const roomLabel = String(ev.room) === '1·2' ? '1·2강(합)' : `${ev.room}강`;
+        const roomLabel = viewMode === 'room'
+          ? `${ev.team}팀${String(ev.room) === '1·2' ? '·합반' : ''}`
+          : (String(ev.room) === '1·2' ? '1·2강(합)' : `${ev.room}강`);
         bar.innerHTML = `
           <div class="ev-main">
             <span class="room-badge">${roomLabel}</span>
@@ -1464,6 +1469,19 @@ function snapToWeek(dir) {
 
 document.getElementById('prevWeek').onclick = () => snapToWeek(-1);
 document.getElementById('nextWeek').onclick = () => snapToWeek(1);
+
+document.getElementById('modeTeamBtn').onclick = () => {
+  viewMode = 'team';
+  document.getElementById('modeTeamBtn').classList.add('primary');
+  document.getElementById('modeRoomBtn').classList.remove('primary');
+  renderAll();
+};
+document.getElementById('modeRoomBtn').onclick = () => {
+  viewMode = 'room';
+  document.getElementById('modeRoomBtn').classList.add('primary');
+  document.getElementById('modeTeamBtn').classList.remove('primary');
+  renderAll();
+};
 document.getElementById('monthFitBtn').onclick = () => {
   const on = document.body.classList.toggle('month-fit');
   document.getElementById('monthFitBtn').classList.toggle('primary', on);
