@@ -173,7 +173,13 @@ body {
 .board-scroll {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: 96px;
   min-width: 0;
+}
+.tl-day.snap-week {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 
 .timeline {
@@ -800,7 +806,7 @@ function renderTimeline() {
 
   days.forEach((d, idx) => {
     const cell = document.createElement('div');
-    cell.className = 'tl-day' + (d.isWeekStart && idx > 0 ? ' week-start' : '') + (d.date === tStr ? ' today' : '');
+    cell.className = 'tl-day' + (d.isWeekStart && idx > 0 ? ' week-start' : '') + (idx === 0 || d.isWeekStart ? ' snap-week' : '') + (d.date === tStr ? ' today' : '');
     cell.innerHTML = `<div class="d-num">${d.dayNum}</div><div class="d-dow">${d.dow}</div>`;
     header.appendChild(cell);
   });
