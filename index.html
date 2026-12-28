@@ -127,6 +127,26 @@ body {
 .btn.primary { background: var(--key); color: var(--on-key); }
 .btn.danger { background: var(--leave-pill); color: #FFFFFF; }
 
+.team-days-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.team-day-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--surface-2, #f1f5f9);
+  border: 1px solid var(--line, #e2e8f0);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink, #0f172a);
+  white-space: nowrap;
+}
+.team-day-pill b { color: var(--key, #2563eb); }
 .controls-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 /* 과정 필터 */
@@ -638,6 +658,7 @@ body.big-mode .ev-note { font-size: 14px; }
         <button class="btn icon-only" id="nextMonth" aria-label="다음 달">›</button>
         <button class="btn" id="todayBtn">이번 달</button>
       </div>
+      <div class="team-days-bar" id="teamDaysBar"></div>
       <div class="controls-right">
         <button class="btn" id="prevWeek">◀ 1주</button>
         <button class="btn" id="nextWeek">1주 ▶</button>
@@ -770,7 +791,11 @@ const COURSES = [
   { id: 'hf', name: '화물법정', short: '법정(화)', cls: 'c-hf', dot: 'dot-hf' },
   { id: 'tf', name: '택시법정', short: '법정(택)', cls: 'c-tf', dot: 'dot-tf' },
   { id: 'bf', name: '버스법정', short: '법정(버)', cls: 'c-tf', dot: 'dot-tf' },
-  { id: 'tk', name: '택시경력', short: '택경', cls: 'c-tk', dot: 'dot-tk' }
+  { id: 'tk', name: '택시경력', short: '택경', cls: 'c-tk', dot: 'dot-tk' },
+  { id: 'gf', name: '법정', short: '법정', cls: 'c-tf', dot: 'dot-tf' },
+  { id: 'bs', name: '버스심화', short: '버심', cls: 'c-by', dot: 'dot-by' },
+  { id: 'bg', name: '버스기본', short: '버기', cls: 'c-by', dot: 'dot-by' },
+  { id: 'ig', name: '일반기본', short: '일기', cls: 'c-tk', dot: 'dot-tk' }
 ];
 
 const DEFAULT_EVENTS = [
@@ -1091,6 +1116,17 @@ function renderMonthCalendar() {
 }
 
 function renderStatsAndFilters() {
+  const bar = document.getElementById('teamDaysBar');
+  if (!bar) return;
+  const days = getMonthWeekdays(curYear, curMonth);
+  const first = days[0].date;
+  const last = days[days.length - 1].date;
+  const mEvs = events.filter(e => e.start <= last && e.end >= first);
+  bar.innerHTML = [1, 2, 3, 4, 5].map(t => {
+    const tEvs = mEvs.filter(e => Number(e.team) === t);
+    const eduDays = days.filter(d => tEvs.some(e => e.start <= d.date && e.end >= d.date)).length;
+    return `<span class="team-day-pill">${t}팀 <b>${eduDays}일</b></span>`;
+  }).join('');
 }
 
 function renderTimeline() {
