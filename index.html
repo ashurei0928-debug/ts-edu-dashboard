@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
 <title>TS 팀별 월간 교육 대시보드</title>
 <style>
 :root {
@@ -541,19 +541,61 @@ body.big-mode .ev-note { font-size: 14px; }
   flex-shrink: 0;
 }
 @media (max-width: 899px) {
+  body { background: var(--ground); }
+  .wrap { padding: 8px; gap: 8px; }
+  .card { padding: 10px; border-radius: 12px; }
+  .top-bar { gap: 8px; }
+  .month-nav { gap: 4px; }
+  .month-title { font-size: 17px; min-width: 68px; }
+  .btn { padding: 5px 9px; font-size: 12px; border-radius: 8px; }
+  .btn.icon-only { width: 28px; height: 28px; padding: 0; }
+  #prevWeek, #nextWeek, #bigModeBtn { display: none; }
+  .team-days-bar { gap: 4px; width: 100%; }
+  .team-day-pill { padding: 3px 7px; font-size: 11px; }
+  .controls-right { gap: 4px; width: 100%; justify-content: flex-start; }
+
+  /* 모바일 타임라인 콤팩트 */
+  .tl-corner { font-size: 11px; padding: 6px 2px; }
+  .tl-day { padding: 6px 2px; }
+  .tl-day .d-num { font-size: 14px; }
+  .tl-day .d-dow { font-size: 10px; }
+  .team-label { padding: 6px 2px; }
+  .team-num { font-size: 14px; }
+  .team-sub { font-size: 10px; }
+  .lanes { padding: 4px 2px; gap: 4px; }
+  .ev-bar { min-height: 36px; padding: 4px 6px; border-radius: 7px; }
+  .ev-main { gap: 4px; }
+  .room-badge { font-size: 11px; padding: 2px 5px; border-radius: 5px; }
+  .ev-course { font-size: 12px; }
+  .ev-batch { font-size: 10px; }
+  .ev-note { font-size: 9px; }
+  .empty-lane { min-height: 36px; }
+  .leave-corner { font-size: 11px; padding: 6px 2px; }
+  .leave-cell { min-height: 38px; padding: 3px; gap: 3px; }
+  .leave-tag { font-size: 10px; padding: 2px 4px; border-radius: 4px; }
+  .hint { font-size: 11px; margin-top: 6px; }
+
+  /* 모바일 한달 달력: 한 장이 화면 폭에 딱 맞게 들어오고 브라우저 핀치 줌으로 확대/축소 */
   .board-scroll {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     touch-action: pan-x pan-y pinch-zoom;
   }
+  body.month-fit .board-scroll {
+    overflow-x: visible;
+  }
   .cal-wrap {
-    min-width: 960px;
-    grid-template-columns: repeat(5, minmax(180px, 1fr));
-    gap: 8px;
+    min-width: 0;
+    width: 100%;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
   }
-  .cal-cell {
-    min-height: 150px;
-  }
+  .cal-head { font-size: 10px; padding: 4px 2px; border-radius: 5px; }
+  .cal-cell { min-height: 62px; padding: 3px; gap: 2px; border-radius: 6px; }
+  .cal-date { font-size: 10px; margin-bottom: 1px; }
+  .cal-item { font-size: 8.5px; padding: 2px 3px; gap: 2px; border-radius: 4px; }
+  .cal-item-room { font-size: 8px; padding: 0 3px; border-radius: 3px; }
+  .cal-leave { font-size: 8px; padding: 2px 3px; border-radius: 4px; }
 }
 .cal-leave {
   margin-top: auto;
@@ -1142,8 +1184,11 @@ function renderTimeline() {
   tl.innerHTML = '';
 
   const isFit = document.body.classList.contains('month-fit');
-  const dayCol = isFit ? 'minmax(0, 1fr)' : 'minmax(160px, 1fr)';
-  const colTemplate = `92px repeat(${days.length}, ${dayCol})`;
+  const isMob = window.innerWidth < 900;
+  const labelW = isMob ? 52 : 92;
+  const dayW = isMob ? 72 : 160;
+  const dayCol = isFit ? 'minmax(0, 1fr)' : `minmax(${dayW}px, 1fr)`;
+  const colTemplate = `${labelW}px repeat(${days.length}, ${dayCol})`;
 
   // 1) 날짜 헤더
   const header = document.createElement('div');
@@ -1171,7 +1216,7 @@ function renderTimeline() {
 
     const row = document.createElement('div');
     row.className = 'team-row';
-    row.style.gridTemplateColumns = `92px 1fr`;
+    row.style.gridTemplateColumns = `${labelW}px 1fr`;
 
     const label = document.createElement('div');
     label.className = 'team-label';
@@ -1183,7 +1228,7 @@ function renderTimeline() {
 
     const bg = document.createElement('div');
     bg.className = 'bg-cells';
-    const dayTrackCol = document.body.classList.contains('month-fit') ? 'minmax(0, 1fr)' : 'minmax(160px, 1fr)';
+    const dayTrackCol = document.body.classList.contains('month-fit') ? 'minmax(0, 1fr)' : `minmax(${dayW}px, 1fr)`;
     bg.style.gridTemplateColumns = `repeat(${days.length}, ${dayTrackCol})`;
     days.forEach((d, idx) => {
       const c = document.createElement('div');
