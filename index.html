@@ -1223,7 +1223,7 @@ function renderTimeline() {
 
     const label = document.createElement('div');
     label.className = 'team-label';
-    label.innerHTML = `<div class="team-num">${t}${viewMode === 'room' ? '강' : '팀'}</div><div class="team-sub">${eduDays} / ${days.length}일</div>`;
+    label.innerHTML = `<div class="team-num">${t}${viewMode === 'room' ? '강' : '팀'}</div>${viewMode === 'room' ? '' : `<div class="team-sub">${eduDays} / ${days.length}일</div>`}`;
     row.appendChild(label);
 
     const track = document.createElement('div');
