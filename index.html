@@ -403,6 +403,17 @@ body.big-mode .leave-cell { min-height: 76px; }
 body.big-mode .leave-tag { font-size: 17px; }
 body.big-mode .ev-note { font-size: 14px; }
 
+/* 한달 전체 한눈에 보기 */
+body.month-fit .timeline { width: 100%; min-width: 0; }
+body.month-fit .ev-bar { padding: 6px 5px; min-height: 54px; }
+body.month-fit .room-badge { font-size: 12px; padding: 2px 5px; }
+body.month-fit .ev-course { font-size: 13px; }
+body.month-fit .ev-batch { font-size: 12px; }
+body.month-fit .ev-main { gap: 4px; }
+body.month-fit .tl-day .d-num { font-size: 14px; }
+body.month-fit .tl-day .d-dow { font-size: 11px; }
+body.month-fit .leave-tag { font-size: 12px; }
+
 /* 모달 */
 .backdrop {
   position: fixed;
@@ -479,6 +490,7 @@ body.big-mode .ev-note { font-size: 14px; }
       <div class="controls-right">
         <button class="btn" id="prevWeek">◀ 1주</button>
         <button class="btn" id="nextWeek">1주 ▶</button>
+        <button class="btn" id="monthFitBtn">한달 전체</button>
         <button class="btn" id="bigModeBtn">칠판 크게보기</button>
         <button class="btn primary" id="addBtn">+ 교육 추가</button>
       </div>
@@ -792,7 +804,9 @@ function renderTimeline() {
   const tl = document.getElementById('timeline');
   tl.innerHTML = '';
 
-  const colTemplate = `92px repeat(${days.length}, minmax(160px, 1fr))`;
+  const isFit = document.body.classList.contains('month-fit');
+  const dayCol = isFit ? 'minmax(0, 1fr)' : 'minmax(160px, 1fr)';
+  const colTemplate = `92px repeat(${days.length}, ${dayCol})`;
 
   // 1) 날짜 헤더
   const header = document.createElement('div');
@@ -832,7 +846,8 @@ function renderTimeline() {
 
     const bg = document.createElement('div');
     bg.className = 'bg-cells';
-    bg.style.gridTemplateColumns = `repeat(${days.length}, minmax(160px, 1fr))`;
+    const dayTrackCol = document.body.classList.contains('month-fit') ? 'minmax(0, 1fr)' : 'minmax(160px, 1fr)';
+    bg.style.gridTemplateColumns = `repeat(${days.length}, ${dayTrackCol})`;
     days.forEach((d, idx) => {
       const c = document.createElement('div');
       c.className = 'bg-cell' + (d.date === tStr ? ' today' : '') + (d.isWeekStart && idx > 0 ? ' week-start' : '');
@@ -843,7 +858,7 @@ function renderTimeline() {
 
     const lanes = document.createElement('div');
     lanes.className = 'lanes';
-    lanes.style.gridTemplateColumns = `repeat(${days.length}, minmax(160px, 1fr))`;
+    lanes.style.gridTemplateColumns = `repeat(${days.length}, ${dayTrackCol})`;
 
     if (packed.length === 0) {
       const emp = document.createElement('div');
@@ -908,7 +923,12 @@ function renderTimeline() {
     var scrollWrap = document.querySelector('.board-scroll');
     var todayEl = tl.querySelector('.tl-day.today');
     if (scrollWrap && todayEl) {
-      scrollWrap.scrollLeft = Math.max(0, todayEl.offsetLeft - 180);
+      var snapTarget = todayEl;
+      var allSnap = Array.from(tl.querySelectorAll('.tl-day.snap-week'));
+      for (var s = allSnap.length - 1; s >= 0; s--) {
+        if (allSnap[s].offsetLeft <= todayEl.offsetLeft) { snapTarget = allSnap[s]; break; }
+      }
+      scrollWrap.scrollLeft = Math.max(0, snapTarget.offsetLeft - 96);
     }
   }
 }
@@ -1011,13 +1031,55 @@ document.getElementById('saveLeaveBtn').onclick = () => {
 document.getElementById('prevMonth').onclick = () => { curMonth--; if (curMonth < 1) { curMonth = 12; curYear--; } window.__eduScrolledOnce = false; renderAll(); };
 document.getElementById('nextMonth').onclick = () => { curMonth++; if (curMonth > 12) { curMonth = 1; curYear++; } window.__eduScrolledOnce = false; renderAll(); };
 document.getElementById('todayBtn').onclick = () => { const t = new Date(); curYear = t.getFullYear(); curMonth = t.getMonth() + 1; window.__eduScrolledOnce = false; renderAll(); };
-document.getElementById('prevWeek').onclick = () => {
+function getWeekSnapPoints() {
+  var tl = document.getElementById('timeline');
+  if (!tl) return [0];
+  var pts = Array.from(tl.querySelectorAll('.tl-day.snap-week')).map(function(el) {
+    return Math.max(0, el.offsetLeft - 96);
+  });
+  return pts.length ? pts : [0];
+}
+
+function snapToWeek(dir) {
   var sw = document.querySelector('.board-scroll');
-  if (sw) sw.scrollBy({ left: -820, behavior: 'smooth' });
-};
-document.getElementById('nextWeek').onclick = () => {
+  if (!sw || document.body.classList.contains('month-fit')) return;
+  var pts = getWeekSnapPoints();
+  var cur = sw.scrollLeft;
+  if (dir === 0) {
+    var best = pts[0], bestDiff = Math.abs(cur - pts[0]);
+    for (var i = 1; i < pts.length; i++) {
+      var diff = Math.abs(cur - pts[i]);
+      if (diff < bestDiff) { bestDiff = diff; best = pts[i]; }
+    }
+    if (bestDiff > 4) sw.scrollTo({ left: best, behavior: 'smooth' });
+  } else if (dir > 0) {
+    for (var j = 0; j < pts.length; j++) {
+      if (pts[j] > cur + 30) { sw.scrollTo({ left: pts[j], behavior: 'smooth' }); return; }
+    }
+  } else {
+    for (var k = pts.length - 1; k >= 0; k--) {
+      if (pts[k] < cur - 30) { sw.scrollTo({ left: pts[k], behavior: 'smooth' }); return; }
+    }
+  }
+}
+
+(function bindScrollSnap() {
   var sw = document.querySelector('.board-scroll');
-  if (sw) sw.scrollBy({ left: 820, behavior: 'smooth' });
+  if (!sw) return;
+  var timer = null;
+  sw.addEventListener('scroll', function() {
+    if (document.body.classList.contains('month-fit')) return;
+    clearTimeout(timer);
+    timer = setTimeout(function() { snapToWeek(0); }, 220);
+  }, { passive: true });
+})();
+
+document.getElementById('prevWeek').onclick = () => snapToWeek(-1);
+document.getElementById('nextWeek').onclick = () => snapToWeek(1);
+document.getElementById('monthFitBtn').onclick = () => {
+  const on = document.body.classList.toggle('month-fit');
+  document.getElementById('monthFitBtn').classList.toggle('primary', on);
+  renderAll();
 };
 document.getElementById('bigModeBtn').onclick = () => {
   const on = document.body.classList.toggle('big-mode');
