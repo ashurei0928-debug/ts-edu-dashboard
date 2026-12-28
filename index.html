@@ -1021,6 +1021,7 @@ const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 function pad(n) { return (n < 10 ? '0' : '') + n; }
 function ymd(y, m, d) { return `${y}-${pad(m)}-${pad(d)}`; }
 function todayStr() { const t = new Date(); return ymd(t.getFullYear(), t.getMonth() + 1, t.getDate()); }
+function roomIndexOf(r) { return String(r) === '1·2' ? 1 : Number(r); }
 function getCourse(id) { return COURSES.find(c => c.id === id) || COURSES[0]; }
 
 function getMonthWeekdays(y, m) {
@@ -1130,13 +1131,15 @@ function renderMonthCalendar() {
       dr.innerHTML = `<span class="cal-date-num">${d.inMonth ? d.dayNum + '일' : d.monthNum + '/' + d.dayNum}</span>`;
       cell.appendChild(dr);
 
-      const dayEvs = events.filter(e => e.start <= d.date && e.end >= d.date).sort((a, b) => a.team - b.team);
+      const dayEvs = events.filter(e => e.start <= d.date && e.end >= d.date).sort((a, b) => viewMode === 'room' ? (roomIndexOf(a.room) - roomIndexOf(b.room) || a.team - b.team) : (a.team - b.team));
       dayEvs.forEach(ev => {
         const c = getCourse(ev.course);
         const roomLabel = String(ev.room) === '1·2' ? '1·2강' : `${ev.room}강`;
+        const leftBadge = viewMode === 'room' ? `${ev.team}팀` : roomLabel;
+        const rightText = viewMode === 'room' ? `${roomLabel} · ${c.short}${ev.batch ? ' ' + escapeHtml(ev.batch) : ''}` : `${ev.team}팀 · ${c.short}${ev.batch ? ' ' + escapeHtml(ev.batch) : ''}`;
         const item = document.createElement('div');
         item.className = `cal-item ${c.cls}`;
-        item.innerHTML = `<span class="cal-item-room">${roomLabel}</span><span>${ev.team}팀 · ${c.short}${ev.batch ? ' ' + escapeHtml(ev.batch) : ''}</span>`;
+        item.innerHTML = `<span class="cal-item-room">${leftBadge}</span><span>${rightText}</span>`;
         item.onclick = (e) => { e.stopPropagation(); openEventModal(ev.id); };
         cell.appendChild(item);
       });
