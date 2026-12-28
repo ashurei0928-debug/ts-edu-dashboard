@@ -403,16 +403,82 @@ body.big-mode .leave-cell { min-height: 76px; }
 body.big-mode .leave-tag { font-size: 17px; }
 body.big-mode .ev-note { font-size: 14px; }
 
-/* 한달 전체 한눈에 보기 */
-body.month-fit .timeline { width: 100%; min-width: 0; }
-body.month-fit .ev-bar { padding: 6px 5px; min-height: 54px; }
-body.month-fit .room-badge { font-size: 12px; padding: 2px 5px; }
-body.month-fit .ev-course { font-size: 13px; }
-body.month-fit .ev-batch { font-size: 12px; }
-body.month-fit .ev-main { gap: 4px; }
-body.month-fit .tl-day .d-num { font-size: 14px; }
-body.month-fit .tl-day .d-dow { font-size: 11px; }
-body.month-fit .leave-tag { font-size: 12px; }
+/* 한달 달력 뷰 (월~금 5열) */
+.cal-wrap {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.cal-dow-head {
+  text-align: center;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--quiet);
+  padding: 6px 0;
+}
+.cal-cell {
+  background: var(--fill);
+  border-radius: 14px;
+  padding: 10px;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.cal-cell.out { opacity: 0.4; }
+.cal-cell.today {
+  background: var(--today-col);
+  box-shadow: inset 0 0 0 2px var(--today-head);
+}
+.cal-date-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2px;
+}
+.cal-date-num {
+  font-size: 17px;
+  font-weight: 900;
+}
+.cal-cell.today .cal-date-num {
+  background: var(--today-head);
+  color: #FFFFFF;
+  border-radius: 999px;
+  padding: 1px 9px;
+}
+.cal-item {
+  border-radius: 8px;
+  padding: 4px 7px;
+  font-size: 13px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cal-item-room {
+  background: var(--key);
+  color: var(--on-key);
+  border-radius: 5px;
+  padding: 1px 5px;
+  font-size: 11px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+.cal-leave {
+  margin-top: auto;
+  background: var(--leave-bg);
+  color: var(--leave-fg);
+  border-radius: 7px;
+  padding: 3px 7px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
 
 /* 모달 */
 .backdrop {
@@ -490,7 +556,7 @@ body.month-fit .leave-tag { font-size: 12px; }
       <div class="controls-right">
         <button class="btn" id="prevWeek">◀ 1주</button>
         <button class="btn" id="nextWeek">1주 ▶</button>
-        <button class="btn" id="monthFitBtn">한달 전체</button>
+        <button class="btn" id="monthFitBtn">한달 달력</button>
         <button class="btn" id="bigModeBtn">칠판 크게보기</button>
         <button class="btn primary" id="addBtn">+ 교육 추가</button>
       </div>
@@ -788,20 +854,110 @@ function packLanes(evs, days) {
 function renderAll() {
   document.getElementById('monthTitle').textContent = `${curYear}.${pad(curMonth)}`;
   renderStatsAndFilters();
-  renderTimeline();
+  if (document.body.classList.contains('month-fit')) {
+    renderMonthCalendar();
+  } else {
+    renderTimeline();
+  }
+}
+
+function renderMonthCalendar() {
+  const tl = document.getElementById('timeline');
+  tl.innerHTML = '';
+  tl.style.width = '100%';
+  tl.style.minWidth = '0';
+
+  const lastDay = new Date(curYear, curMonth, 0).getDate();
+  const seenMon = new Set();
+  const weeks = [];
+  for (let d = 1; d <= lastDay; d++) {
+    const dt = new Date(curYear, curMonth - 1, d);
+    const dow = dt.getDay();
+    if (dow === 0 || dow === 6) continue;
+    const mon = new Date(dt);
+    mon.setDate(dt.getDate() - (dow - 1));
+    const mKey = ymd(mon.getFullYear(), mon.getMonth() + 1, mon.getDate());
+    if (seenMon.has(mKey)) continue;
+    seenMon.add(mKey);
+    const wDays = [];
+    for (let i = 0; i < 5; i++) {
+      const c = new Date(mon);
+      c.setDate(mon.getDate() + i);
+      wDays.push({
+        date: ymd(c.getFullYear(), c.getMonth() + 1, c.getDate()),
+        dayNum: c.getDate(),
+        monthNum: c.getMonth() + 1,
+        inMonth: (c.getMonth() + 1) === curMonth
+      });
+    }
+    weeks.push(wDays);
+  }
+
+  const grid = document.createElement('div');
+  grid.className = 'cal-wrap';
+  ['월', '화', '수', '목', '금'].forEach(w => {
+    const h = document.createElement('div');
+    h.className = 'cal-dow-head';
+    h.textContent = w;
+    grid.appendChild(h);
+  });
+
+  const tStr = todayStr();
+  weeks.forEach(w => {
+    w.forEach(d => {
+      const cell = document.createElement('div');
+      cell.className = 'cal-cell' + (!d.inMonth ? ' out' : '') + (d.date === tStr ? ' today' : '');
+      cell.onclick = (e) => {
+        if (e.target === cell || e.target.classList.contains('cal-date-row')) {
+          openEventModal(null, { team: 1, start: d.date, end: d.date });
+        }
+      };
+
+      const dr = document.createElement('div');
+      dr.className = 'cal-date-row';
+      dr.innerHTML = `<span class="cal-date-num">${d.inMonth ? d.dayNum + '일' : d.monthNum + '/' + d.dayNum}</span>`;
+      cell.appendChild(dr);
+
+      const dayEvs = events.filter(e => e.start <= d.date && e.end >= d.date).sort((a, b) => a.team - b.team);
+      dayEvs.forEach(ev => {
+        const c = getCourse(ev.course);
+        const roomLabel = String(ev.room) === '1·2' ? '1·2강' : `${ev.room}강`;
+        const item = document.createElement('div');
+        item.className = `cal-item ${c.cls}`;
+        item.innerHTML = `<span class="cal-item-room">${roomLabel}</span><span>${ev.team}팀 · ${c.short}${ev.batch ? ' ' + escapeHtml(ev.batch) : ''}</span>`;
+        item.onclick = (e) => { e.stopPropagation(); openEventModal(ev.id); };
+        cell.appendChild(item);
+      });
+
+      const lv = (leaves[d.date] || '').trim();
+      if (lv) {
+        const lvEl = document.createElement('div');
+        lvEl.className = 'cal-leave';
+        lvEl.textContent = '휴가: ' + lv;
+        lvEl.onclick = (e) => { e.stopPropagation(); openLeaveModal(d.date); };
+        cell.appendChild(lvEl);
+      }
+
+      grid.appendChild(cell);
+    });
+  });
+
+  tl.appendChild(grid);
 }
 
 function renderStatsAndFilters() {
 }
 
 function renderTimeline() {
+  const tl = document.getElementById('timeline');
+  tl.style.width = 'max-content';
+  tl.style.minWidth = '100%';
   const days = getMonthWeekdays(curYear, curMonth);
   const tStr = todayStr();
   const first = days[0].date;
   const last = days[days.length - 1].date;
   const mEvs = events.filter(e => e.end >= first && e.start <= last);
 
-  const tl = document.getElementById('timeline');
   tl.innerHTML = '';
 
   const isFit = document.body.classList.contains('month-fit');
