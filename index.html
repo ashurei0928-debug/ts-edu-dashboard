@@ -214,8 +214,8 @@ body {
 }
 .tl-day.week-start { box-shadow: -3px 0 0 0 var(--week-gap); }
 .tl-day.today { background: var(--today-head); color: #FFFFFF; }
-.tl-day .d-num { font-size: 16px; font-weight: 800; line-height: 1.1; }
-.tl-day .d-dow { font-size: 12px; font-weight: 600; opacity: .85; }
+.tl-day .d-num { font-size: 20px; font-weight: 800; line-height: 1.1; }
+.tl-day .d-dow { font-size: 14px; font-weight: 600; opacity: .85; }
 
 /* 직원 휴가 행 (5팀 아래, 큼직하게) */
 .leave-corner {
@@ -226,7 +226,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 900;
   color: var(--leave-fg);
 }
@@ -234,7 +234,7 @@ body {
 .leave-cell {
   background: var(--fill);
   border-radius: 12px;
-  min-height: 64px;
+  min-height: 74px;
   padding: 6px 4px;
   display: flex;
   flex-direction: column;
@@ -252,7 +252,7 @@ body {
   color: var(--leave-fg);
 }
 .leave-tag {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 800;
   line-height: 1.25;
   text-align: center;
@@ -282,8 +282,8 @@ body {
   padding: 10px 6px;
   border-radius: 14px;
 }
-.team-num { font-size: 26px; font-weight: 900; line-height: 1.1; }
-.team-sub { font-size: 12px; font-weight: 700; color: var(--quiet); margin-top: 2px; }
+.team-num { font-size: 30px; font-weight: 900; line-height: 1.1; }
+.team-sub { font-size: 14px; font-weight: 700; color: var(--quiet); margin-top: 3px; }
 
 .team-track {
   position: relative;
@@ -347,12 +347,12 @@ body {
   min-width: 0;
 }
 .ev-course {
-  font-size: 18px;
+  font-size: 23px;
   font-weight: 900;
   white-space: nowrap;
 }
 .ev-batch {
-  font-size: 17px;
+  font-size: 21px;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
@@ -362,10 +362,10 @@ body {
 .room-badge {
   background: var(--key);
   color: var(--on-key);
-  font-size: 18px;
+  font-size: 22px;
   font-weight: 900;
-  border-radius: 8px;
-  padding: 4px 11px;
+  border-radius: 9px;
+  padding: 5px 12px;
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -374,8 +374,8 @@ body {
   background: var(--note-bg);
   color: var(--note-fg);
   border-radius: 6px;
-  padding: 2px 7px;
-  font-size: 12px;
+  padding: 3px 8px;
+  font-size: 15px;
   font-weight: 700;
   align-self: flex-start;
   max-width: 100%;
@@ -786,7 +786,7 @@ function renderTimeline() {
   const tl = document.getElementById('timeline');
   tl.innerHTML = '';
 
-  const colTemplate = `82px repeat(${days.length}, minmax(136px, 1fr))`;
+  const colTemplate = `92px repeat(${days.length}, minmax(160px, 1fr))`;
 
   // 1) 날짜 헤더
   const header = document.createElement('div');
@@ -814,7 +814,7 @@ function renderTimeline() {
 
     const row = document.createElement('div');
     row.className = 'team-row';
-    row.style.gridTemplateColumns = `82px 1fr`;
+    row.style.gridTemplateColumns = `92px 1fr`;
 
     const label = document.createElement('div');
     label.className = 'team-label';
@@ -826,7 +826,7 @@ function renderTimeline() {
 
     const bg = document.createElement('div');
     bg.className = 'bg-cells';
-    bg.style.gridTemplateColumns = `repeat(${days.length}, minmax(136px, 1fr))`;
+    bg.style.gridTemplateColumns = `repeat(${days.length}, minmax(160px, 1fr))`;
     days.forEach((d, idx) => {
       const c = document.createElement('div');
       c.className = 'bg-cell' + (d.date === tStr ? ' today' : '') + (d.isWeekStart && idx > 0 ? ' week-start' : '');
@@ -837,7 +837,7 @@ function renderTimeline() {
 
     const lanes = document.createElement('div');
     lanes.className = 'lanes';
-    lanes.style.gridTemplateColumns = `repeat(${days.length}, minmax(136px, 1fr))`;
+    lanes.style.gridTemplateColumns = `repeat(${days.length}, minmax(160px, 1fr))`;
 
     if (packed.length === 0) {
       const emp = document.createElement('div');
@@ -1007,11 +1007,11 @@ document.getElementById('nextMonth').onclick = () => { curMonth++; if (curMonth 
 document.getElementById('todayBtn').onclick = () => { const t = new Date(); curYear = t.getFullYear(); curMonth = t.getMonth() + 1; window.__eduScrolledOnce = false; renderAll(); };
 document.getElementById('prevWeek').onclick = () => {
   var sw = document.querySelector('.board-scroll');
-  if (sw) sw.scrollBy({ left: -700, behavior: 'smooth' });
+  if (sw) sw.scrollBy({ left: -820, behavior: 'smooth' });
 };
 document.getElementById('nextWeek').onclick = () => {
   var sw = document.querySelector('.board-scroll');
-  if (sw) sw.scrollBy({ left: 700, behavior: 'smooth' });
+  if (sw) sw.scrollBy({ left: 820, behavior: 'smooth' });
 };
 document.getElementById('bigModeBtn').onclick = () => {
   const on = document.body.classList.toggle('big-mode');
