@@ -694,6 +694,27 @@ body.big-mode .ev-note { font-size: 14px; }
 .g-4 .room-badge, .g-4 .cal-item-room { background: #7C3AED; color: #FFFFFF; }
 .g-5 { background: #FFF1F2; color: #881337; border-color: #FECDD3; }
 .g-5 .room-badge, .g-5 .cal-item-room { background: #E11D48; color: #FFFFFF; }
+
+/* 왼쪽 팀/강의실 라벨 색깔 뱃지 (교육 유무와 무관하게 항상 표시) */
+.row-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 900;
+  color: #FFFFFF;
+  line-height: 1.1;
+}
+.row-badge.rb-1 { background: #2563EB; }
+.row-badge.rb-2 { background: #059669; }
+.row-badge.rb-3 { background: #D97706; }
+.row-badge.rb-4 { background: #7C3AED; }
+.row-badge.rb-5 { background: #E11D48; }
+@media (max-width: 899px) {
+  .row-badge { padding: 3px 7px; font-size: 12px; border-radius: 6px; }
+}
 </style>
 </head>
 <body>
@@ -1236,7 +1257,7 @@ function renderTimeline() {
 
     const label = document.createElement('div');
     label.className = 'team-label';
-    label.innerHTML = `<div class="team-num">${t}${viewMode === 'room' ? '강' : '팀'}</div>${viewMode === 'room' ? '' : `<div class="team-sub">${eduDays} / ${days.length}일</div>`}`;
+    label.innerHTML = `<div class="team-num"><span class="row-badge rb-${t}">${t}${viewMode === 'room' ? '강' : '팀'}</span></div>${viewMode === 'room' ? '' : `<div class="team-sub">${eduDays} / ${days.length}일</div>`}`;
     row.appendChild(label);
 
     const track = document.createElement('div');
