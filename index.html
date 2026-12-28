@@ -177,7 +177,8 @@ body {
 }
 
 .timeline {
-  min-width: 1180px;
+  width: max-content;
+  min-width: 100%;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -782,7 +783,7 @@ function renderTimeline() {
   const tl = document.getElementById('timeline');
   tl.innerHTML = '';
 
-  const colTemplate = `82px repeat(${days.length}, minmax(44px, 1fr))`;
+  const colTemplate = `82px repeat(${days.length}, minmax(136px, 1fr))`;
 
   // 1) 날짜 헤더
   const header = document.createElement('div');
@@ -822,7 +823,7 @@ function renderTimeline() {
 
     const bg = document.createElement('div');
     bg.className = 'bg-cells';
-    bg.style.gridTemplateColumns = `repeat(${days.length}, minmax(44px, 1fr))`;
+    bg.style.gridTemplateColumns = `repeat(${days.length}, minmax(136px, 1fr))`;
     days.forEach((d, idx) => {
       const c = document.createElement('div');
       c.className = 'bg-cell' + (d.date === tStr ? ' today' : '') + (d.isWeekStart && idx > 0 ? ' week-start' : '');
@@ -833,7 +834,7 @@ function renderTimeline() {
 
     const lanes = document.createElement('div');
     lanes.className = 'lanes';
-    lanes.style.gridTemplateColumns = `repeat(${days.length}, minmax(44px, 1fr))`;
+    lanes.style.gridTemplateColumns = `repeat(${days.length}, minmax(136px, 1fr))`;
 
     if (packed.length === 0) {
       const emp = document.createElement('div');
@@ -892,6 +893,15 @@ function renderTimeline() {
     lvRow.appendChild(cell);
   });
   tl.appendChild(lvRow);
+
+  if (!window.__eduScrolledOnce) {
+    window.__eduScrolledOnce = true;
+    var scrollWrap = document.querySelector('.board-scroll');
+    var todayEl = tl.querySelector('.tl-day.today');
+    if (scrollWrap && todayEl) {
+      scrollWrap.scrollLeft = Math.max(0, todayEl.offsetLeft - 180);
+    }
+  }
 }
 
 function openEventModal(id, preset = {}) {
