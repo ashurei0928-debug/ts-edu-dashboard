@@ -336,8 +336,8 @@ body {
 .ev-main {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: flex-start;
+  gap: 10px;
   min-width: 0;
 }
 .ev-title-group {
@@ -362,10 +362,10 @@ body {
 .room-badge {
   background: var(--key);
   color: var(--on-key);
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 900;
   border-radius: 8px;
-  padding: 3px 10px;
+  padding: 4px 11px;
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -583,8 +583,9 @@ body.big-mode .ev-note { font-size: 14px; }
 const COURSES = [
   { id: 'ty', name: '택시양수', short: '택양', cls: 'c-ty', dot: 'dot-ty' },
   { id: 'by', name: '버스양성', short: '버양', cls: 'c-by', dot: 'dot-by' },
-  { id: 'hf', name: '화물법정', short: '화물법정', cls: 'c-hf', dot: 'dot-hf' },
-  { id: 'tf', name: '택시법정', short: '택시법정', cls: 'c-tf', dot: 'dot-tf' },
+  { id: 'hf', name: '화물법정', short: '법정(화)', cls: 'c-hf', dot: 'dot-hf' },
+  { id: 'tf', name: '택시법정', short: '법정(택)', cls: 'c-tf', dot: 'dot-tf' },
+  { id: 'bf', name: '버스법정', short: '법정(버)', cls: 'c-tf', dot: 'dot-tf' },
   { id: 'tk', name: '택시경력', short: '택경', cls: 'c-tk', dot: 'dot-tk' }
 ];
 
@@ -851,14 +852,14 @@ function renderTimeline() {
         bar.className = `ev-bar ${c.cls}` + (dimmed ? ' dim' : '');
         bar.style.gridColumn = `${startCol + 1} / ${endCol + 2}`;
         bar.style.gridRow = `${laneIdx + 1}`;
-        const roomLabel = String(ev.room) === '1·2' ? '1·2합반' : `${ev.room}실`;
+        const roomLabel = String(ev.room) === '1·2' ? '1·2강(합)' : `${ev.room}강`;
         bar.innerHTML = `
           <div class="ev-main">
+            <span class="room-badge">${roomLabel}</span>
             <div class="ev-title-group">
               <span class="ev-course">${c.short}</span>
               <span class="ev-batch">${escapeHtml(ev.batch)}</span>
             </div>
-            <span class="room-badge">${roomLabel}</span>
           </div>
           ${ev.note ? `<div class="ev-note">${escapeHtml(ev.note)}</div>` : ''}
         `;
